@@ -133,6 +133,16 @@ export default function App() {
     </div>
   );
 
+  // Offline with no trusted copy on this device: say so instead of showing old data
+  if (data.unavailable) return (
+    <div style={{ display:'flex', alignItems:'center', justifyContent:'center', height:'100vh', flexDirection:'column', gap:12, background:'var(--navy)', color:'var(--text-muted)', textAlign:'center', padding:24 }}>
+      <div style={{ fontSize: 36 }}>🏁</div>
+      <div style={{ fontWeight: 700, fontSize: 22, color: 'var(--text)' }}>See you in February</div>
+      <div style={{ fontSize: 13, maxWidth: 380 }}>The NASCAR Pool can't reach its database right now. Check back soon, or make sure the Supabase project is active.</div>
+      <button className="btn btn-secondary" style={{ marginTop: 8 }} onClick={reloadFromCloud}>Try again</button>
+    </div>
+  );
+
   return (
     <div className="app">
       <header className="app-header">
@@ -145,7 +155,7 @@ export default function App() {
           <div style={{ display:'flex', alignItems:'center', gap:12 }}>
             {saveStatus === 'saving' && <span style={{ fontSize:11, color:'var(--text-muted)' }}>Saving...</span>}
             {saveStatus === 'saved'  && <span style={{ fontSize:11, color:'var(--green)' }}>Saved ✓</span>}
-            {saveStatus === 'offline' && <span style={{ fontSize:11, color:'var(--red)', fontWeight:700 }} title="Showing this device's last saved copy. Nothing is saved until the database is reachable.">Offline: not syncing</span>}
+            {saveStatus === 'offline' && <span style={{ fontSize:11, color:'var(--red)', fontWeight:700 }} title="Showing this device's last synced copy. Nothing is saved until the database is reachable.">Offline: showing data from {data.syncedAt ? new Date(data.syncedAt).toLocaleDateString() : 'last sync'}</span>}
             {saveStatus === 'error'  && <span style={{ fontSize:11, color:'var(--red)', fontWeight:700 }}>Save failed — check connection</span>}
             <nav className="header-nav">
               <button className={page==='dashboard' ? 'nav-btn active' : 'nav-btn'} onClick={() => setPage('dashboard')}>Dashboard</button>

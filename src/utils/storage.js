@@ -42,6 +42,16 @@ function localLoad() {
   } catch { return null; }
 }
 
+// When this device's copy last matched the cloud. A copy with no stamp (for example one
+// saved by an older version of the app) is not trusted and is never shown offline.
+const SYNCED_KEY = LOCAL_KEY + '_syncedAt';
+function markSynced() {
+  try { localStorage.setItem(SYNCED_KEY, new Date().toISOString()); } catch {}
+}
+function lastSynced() {
+  try { return localStorage.getItem(SYNCED_KEY); } catch { return null; }
+}
+
 function localSave(data) {
   try { localStorage.setItem(LOCAL_KEY, JSON.stringify(data)); } catch {}
 }
@@ -77,10 +87,15 @@ export async function loadData() {
 
     lastKnownUpdatedAt = data.updated_at;
     localSave(data.data); // keep local in sync
+    markSynced();
     return normalize(data.data);
   } catch (err) {
     console.warn('Supabase unavailable, showing this device\'s cached copy (not saving):', err);
-    return { ...normalize(localLoad() || { weeks: [] }), offline: true };
+    const synced = lastSynced();
+    const cached = localLoad();
+    // Only show a copy that was synced from the cloud; otherwise show nothing rather than old data
+    if (!synced || !cached) return { ...normalize({ weeks: [] }), offline: true, unavailable: true };
+    return { ...normalize(cached), offline: true, syncedAt: synced };
   }
 }
 
@@ -93,7 +108,7 @@ export async function loadData() {
 export async function saveData(appData) {
   // Never write to the cloud before this device has loaded it (see cloudLoaded above).
   if (!cloudLoaded) return { ok: false, offline: true };
-  const { offline, ...clean } = appData;
+  const { offline, unavailable, syncedAt, ...clean } = appData;
   appData = clean;
   localSave(appData); // always keep a local copy no matter what
   const newTimestamp = new Date().toISOString();
@@ -106,6 +121,7 @@ export async function saveData(appData) {
         .upsert({ id: ROW_ID, data: appData, updated_at: newTimestamp });
       if (error) { console.warn('Supabase save failed:', error); return { ok: false, error }; }
       lastKnownUpdatedAt = newTimestamp;
+      markSynced();
       return { ok: true };
     }
 
@@ -121,6 +137,7 @@ export async function saveData(appData) {
 
     if (rows && rows.length > 0) {
       lastKnownUpdatedAt = rows[0].updated_at;
+      markSynced();
       return { ok: true };
     }
 
@@ -138,6 +155,7 @@ export async function saveData(appData) {
         .upsert({ id: ROW_ID, data: appData, updated_at: newTimestamp });
       if (upErr) { console.warn('Supabase save failed:', upErr); return { ok: false, error: upErr }; }
       lastKnownUpdatedAt = newTimestamp;
+      markSynced();
       return { ok: true };
     }
 
