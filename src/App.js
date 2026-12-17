@@ -26,8 +26,9 @@ export default function App() {
 
   function reloadFromCloud() {
     return loadData().then(d => {
+      isInitialLoad.current = true;   // a reload is not a user change, so do not save it
       setData({ ...d, weeks: recalcRunningTotals(d.weeks) });
-      setSaveStatus('idle');
+      setSaveStatus(d.offline ? 'offline' : 'idle');
     });
   }
 
@@ -49,6 +50,7 @@ export default function App() {
     saveTimer.current = setTimeout(() => {
       saveData(data).then(res => {
         if (res.ok) setSaveStatus('saved');
+        else if (res.offline) setSaveStatus('offline');
         else if (res.conflict) setSaveStatus('conflict');
         else setSaveStatus('error');
       });
@@ -143,6 +145,7 @@ export default function App() {
           <div style={{ display:'flex', alignItems:'center', gap:12 }}>
             {saveStatus === 'saving' && <span style={{ fontSize:11, color:'var(--text-muted)' }}>Saving...</span>}
             {saveStatus === 'saved'  && <span style={{ fontSize:11, color:'var(--green)' }}>Saved ✓</span>}
+            {saveStatus === 'offline' && <span style={{ fontSize:11, color:'var(--red)', fontWeight:700 }} title="Showing this device's last saved copy. Nothing is saved until the database is reachable.">Offline: not syncing</span>}
             {saveStatus === 'error'  && <span style={{ fontSize:11, color:'var(--red)', fontWeight:700 }}>Save failed — check connection</span>}
             <nav className="header-nav">
               <button className={page==='dashboard' ? 'nav-btn active' : 'nav-btn'} onClick={() => setPage('dashboard')}>Dashboard</button>

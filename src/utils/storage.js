@@ -3,125 +3,6 @@ import { supabase } from './supabase';
 const LOCAL_KEY = 'nascar_tracker_v4';
 const ROW_ID    = 'nascar-pool-2025';
 
-// ── Seed data ──────────────────────────────────────────────
-const SEED_WEEKS = [
-  {
-    id: 'race-01-daytona',
-    raceName: 'Daytona 500', firstPick: 'Don', track: 'Daytona',
-    raceDate: '2025-02-16', notes: 'Winnings doubled for Daytona',
-    billDrivers: [
-      { id:'b1', name:'Joey Logano',          tier:'1', finish:'3',  stageWins:'0' },
-      { id:'b2', name:'Denny Hamlin',         tier:'1', finish:'31', stageWins:'0' },
-      { id:'b3', name:'Tyler Reddick',        tier:'2', finish:'1',  stageWins:'0' },
-      { id:'b4', name:'Brad Keselowski',      tier:'2', finish:'5',  stageWins:'0' },
-      { id:'b5', name:'Alfredo',              tier:'3', finish:'38', stageWins:'0' },
-      { id:'b6', name:'John Hunter Nemechek', tier:'3', finish:'26', stageWins:'0' },
-    ],
-    donDrivers: [
-      { id:'d1', name:'Ryan Blaney',      tier:'1', finish:'27', stageWins:'0' },
-      { id:'d2', name:'Christopher Bell', tier:'1', finish:'35', stageWins:'0' },
-      { id:'d3', name:'Alex Bowman',      tier:'2', finish:'40', stageWins:'0' },
-      { id:'d4', name:'Ty Gibbs',         tier:'2', finish:'23', stageWins:'0' },
-      { id:'d5', name:'Cole Custer',      tier:'3', finish:'24', stageWins:'0' },
-      { id:'d6', name:'Josh Berry',       tier:'3', finish:'9',  stageWins:'0' },
-    ],
-    manualBonus:'100.78', manualBonusNote:'Daytona double — winnings doubled',
-    completed:true, result:null, runningTotal:0
-  },
-  {
-    id: 'race-02-atlanta',
-    raceName: 'Ambetter Health 400', firstPick: 'Bill', track: 'Atlanta',
-    raceDate: '2025-02-23', notes: '',
-    billDrivers: [
-      { id:'b1', name:'Joey Logano',   tier:'1', finish:'18', stageWins:'0' },
-      { id:'b2', name:'Kyle Larson',   tier:'1', finish:'32', stageWins:'0' },
-      { id:'b3', name:'Kyle Busch',    tier:'2', finish:'34', stageWins:'0' },
-      { id:'b4', name:'Bubba Wallace', tier:'2', finish:'8',  stageWins:'1' },
-      { id:'b5', name:'Erik Jones',    tier:'3', finish:'24', stageWins:'0' },
-      { id:'b6', name:'Austin Dillon', tier:'3', finish:'29', stageWins:'0' },
-    ],
-    donDrivers: [
-      { id:'d1', name:'Ryan Blaney',       tier:'1', finish:'10', stageWins:'0' },
-      { id:'d2', name:'Chase Elliott',     tier:'1', finish:'11', stageWins:'0' },
-      { id:'d3', name:'Tyler Reddick',     tier:'2', finish:'1',  stageWins:'0' },
-      { id:'d4', name:'Alex Bowman',       tier:'2', finish:'23', stageWins:'0' },
-      { id:'d5', name:'Zane Smith',        tier:'3', finish:'7',  stageWins:'0' },
-      { id:'d6', name:'A.J. Allmendinger', tier:'3', finish:'12', stageWins:'0' },
-    ],
-    manualBonus:'0', manualBonusNote:'',
-    completed:true, result:null, runningTotal:0
-  },
-  {
-    id: 'race-03-cota',
-    raceName: 'EchoPark Automotive Grand Prix', firstPick: 'Don', track: 'COTA',
-    raceDate: '2025-03-02', notes: '',
-    billDrivers: [
-      { id:'b1', name:'Connor Zilisch',   tier:'1', finish:'14', stageWins:'0' },
-      { id:'b2', name:'Christopher Bell', tier:'1', finish:'3',  stageWins:'0' },
-      { id:'b3', name:'Michael McDowell', tier:'2', finish:'5',  stageWins:'0' },
-      { id:'b4', name:'Ryan Blaney',      tier:'2', finish:'8',  stageWins:'0' },
-      { id:'b5', name:'Zane Smith',       tier:'3', finish:'33', stageWins:'0' },
-      { id:'b6', name:'Austin Dillon',    tier:'3', finish:'19', stageWins:'0' },
-    ],
-    donDrivers: [
-      { id:'d1', name:'Shane Van Gisbergen', tier:'1', finish:'2',  stageWins:'0' },
-      { id:'d2', name:'Tyler Reddick',       tier:'1', finish:'1',  stageWins:'0' },
-      { id:'d3', name:'Kyle Busch',          tier:'2', finish:'12', stageWins:'0' },
-      { id:'d4', name:'Ty Gibbs',            tier:'2', finish:'4',  stageWins:'1' },
-      { id:'d5', name:'Noah Gragson',        tier:'3', finish:'22', stageWins:'0' },
-      { id:'d6', name:'Todd Gilliland',      tier:'3', finish:'23', stageWins:'0' },
-    ],
-    manualBonus:'0', manualBonusNote:'',
-    completed:true, result:null, runningTotal:0
-  },
-  {
-    id: 'race-04-lasvegas',
-    raceName: 'Pennzoil 400', firstPick: 'Bill', track: 'Las Vegas',
-    raceDate: '2025-03-09', notes: '',
-    billDrivers: [
-      { id:'b1', name:'Christopher Bell', tier:'1', finish:'2',  stageWins:'1' },
-      { id:'b2', name:'Ryan Blaney',      tier:'1', finish:'1',  stageWins:'1' },
-      { id:'b3', name:'Carson Hocevar',   tier:'2', finish:'20', stageWins:'0' },
-      { id:'b4', name:'Alfredo',          tier:'2', finish:'33', stageWins:'0' },
-      { id:'b5', name:'Erik Jones',       tier:'3', finish:'10', stageWins:'0' },
-      { id:'b6', name:'Zane Smith',       tier:'3', finish:'27', stageWins:'0' },
-    ],
-    donDrivers: [
-      { id:'d1', name:'Kyle Larson',      tier:'1', finish:'3',  stageWins:'0' },
-      { id:'d2', name:'Denny Hamlin',     tier:'1', finish:'5',  stageWins:'0' },
-      { id:'d3', name:'Brad Keselowski',  tier:'2', finish:'15', stageWins:'0' },
-      { id:'d4', name:'Ryan Preece',      tier:'2', finish:'13', stageWins:'0' },
-      { id:'d5', name:'Michael McDowell', tier:'3', finish:'9',  stageWins:'0' },
-      { id:'d6', name:'Daniel Suarez',    tier:'3', finish:'30', stageWins:'0' },
-    ],
-    manualBonus:'0', manualBonusNote:'',
-    completed:true, result:null, runningTotal:0
-  },
-  {
-    id: 'race-05-phoenix',
-    raceName: 'United Rentals Work United 500', firstPick: 'Don', track: 'Phoenix',
-    raceDate: '2025-03-16', notes: '',
-    billDrivers: [
-      { id:'b1', name:'Christopher Bell',    tier:'1', finish:'4',  stageWins:'1' },
-      { id:'b2', name:'Denny Hamlin',        tier:'1', finish:'1',  stageWins:'2' },
-      { id:'b3', name:'Carson Hocevar',      tier:'2', finish:'22', stageWins:'0' },
-      { id:'b4', name:'Ty Gibbs',            tier:'2', finish:'5',  stageWins:'0' },
-      { id:'b5', name:'Ricky Stenhouse Jr.', tier:'3', finish:'29', stageWins:'0' },
-      { id:'b6', name:'Austin Dillon',       tier:'3', finish:'12', stageWins:'0' },
-    ],
-    donDrivers: [
-      { id:'d1', name:'Kyle Larson',       tier:'1', finish:'7',  stageWins:'0' },
-      { id:'d2', name:'Tyler Reddick',     tier:'1', finish:'13', stageWins:'0' },
-      { id:'d3', name:'Brad Keselowski',   tier:'2', finish:'10', stageWins:'0' },
-      { id:'d4', name:'Ryan Preece',       tier:'2', finish:'11', stageWins:'0' },
-      { id:'d5', name:'A.J. Allmendinger', tier:'3', finish:'24', stageWins:'0' },
-      { id:'d6', name:'Noah Gragson',      tier:'3', finish:'30', stageWins:'0' },
-    ],
-    manualBonus:'0', manualBonusNote:'',
-    completed:true, result:null, runningTotal:0
-  },
-];
-
 // ── Helpers ────────────────────────────────────────────────
 export function generateId() {
   return Date.now().toString(36) + Math.random().toString(36).slice(2);
@@ -169,29 +50,37 @@ function localSave(data) {
 // Used for optimistic concurrency so a stale device can't clobber newer data.
 let lastKnownUpdatedAt = null;
 
+// True only after this device has read the cloud row (or confirmed it does not exist).
+// Until then nothing is written to Supabase, so a device that could not reach the
+// database (for example a paused Supabase project) can never push old data over it.
+let cloudLoaded = false;
+
 // ── Supabase load ──────────────────────────────────────────
+// Returns the app data. When the database cannot be reached, returns this device's
+// cached copy marked offline: true (never built-in or seed data) and saves stay blocked.
 export async function loadData() {
   try {
     const { data, error } = await supabase
       .from('race_weeks')
       .select('data, updated_at')
       .eq('id', ROW_ID)
-      .single();
+      .maybeSingle();
 
-    if (error || !data) {
-      // Nothing in DB yet — use seed data and save it
-      const seed = normalize({ weeks: SEED_WEEKS });
-      await saveData(seed);
-      localSave(seed);
-      return seed;
+    if (error) throw error;
+
+    cloudLoaded = true;
+    if (!data) {
+      // Row truly missing: start empty. The first real change creates it.
+      lastKnownUpdatedAt = null;
+      return normalize({ weeks: [] });
     }
 
     lastKnownUpdatedAt = data.updated_at;
     localSave(data.data); // keep local in sync
     return normalize(data.data);
   } catch (err) {
-    console.warn('Supabase unavailable, using local cache:', err);
-    return normalize(localLoad() || { weeks: SEED_WEEKS });
+    console.warn('Supabase unavailable, showing this device\'s cached copy (not saving):', err);
+    return { ...normalize(localLoad() || { weeks: [] }), offline: true };
   }
 }
 
@@ -199,13 +88,18 @@ export async function loadData() {
 // Returns one of:
 //   { ok: true }
 //   { ok: false, conflict: true }  — cloud has newer data from another device
-//   { ok: false, error }           — network/DB failure (kept locally)
+//   { ok: false, error }           network/DB failure (kept locally)
+//   { ok: false, offline: true }   the cloud was never loaded on this device, nothing written
 export async function saveData(appData) {
+  // Never write to the cloud before this device has loaded it (see cloudLoaded above).
+  if (!cloudLoaded) return { ok: false, offline: true };
+  const { offline, ...clean } = appData;
+  appData = clean;
   localSave(appData); // always keep a local copy no matter what
   const newTimestamp = new Date().toISOString();
 
   try {
-    // First write of this session (or row missing): create/replace outright.
+    // Row confirmed missing when loaded: create it.
     if (lastKnownUpdatedAt == null) {
       const { error } = await supabase
         .from('race_weeks')

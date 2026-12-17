@@ -50,6 +50,10 @@ navbar: PGAGolfPool (pgagolfpool.onrender.com) and NCAABowlPool (ncaabowlpool.on
   writing its old cache back to Supabase. Fixes in place: no auto-save on initial load, and
   stale-device overwrite protection. **Never reintroduce an auto-save on mount** or a blind
   "local overwrites remote" path.
+- Since 2026-12-17: nothing is written to Supabase until this device has loaded the cloud row
+  (`cloudLoaded` in `storage.js`). When the database cannot be reached (for example a paused
+  project), the app shows this device's cached copy with "Offline: not syncing" and saves nothing.
+  The built-in 2025 seed data was removed; a load error used to save it over the cloud row.
 - **ESPN Auto Update must never run without the user clicking the button and entering the
   passcode.** It once fired automatically and spoiled a race Bill planned to watch later.
   The passcode is a 4-digit code hardcoded client-side in the code (the same one gates draft
